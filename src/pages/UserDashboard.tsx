@@ -14,7 +14,13 @@ export default function UserDashboard() {
   const [search, setSearch]       = useState<string>('')
 
   useEffect(() => {
-    getEmployees().then((r: any) => setEmployees(r.data.data))
+    getEmployees()
+      .then((employees: any) => {
+        setEmployees(Array.isArray(employees) ? employees : [])
+      })
+      .catch(() => {
+        setEmployees([])
+      })
   }, [])
 
   const filtered = employees.filter(e =>

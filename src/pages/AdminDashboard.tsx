@@ -24,8 +24,8 @@ export default function AdminDashboard() {
 
   const fetchAll = async () => {
     try {
-      const res = await getEmployees()
-      setEmployees(res.data.data)
+      const employees = await getEmployees()
+      setEmployees(Array.isArray(employees) ? employees : [])
     } catch { console.error('Failed to load employees') }
   }
 
@@ -52,14 +52,10 @@ export default function AdminDashboard() {
           ? { ...e, employee_name: form.name, employee_age: +form.age, employee_salary: +form.salary }
           : e))
       } else {
-        const res = await createEmployee(form)
-        const newEmp: Employee = {
-          id: res.data.data.id,
-          employee_name:   form.name,
-          employee_age:    +form.age,
-          employee_salary: +form.salary,
+        const newEmp = await createEmployee(form)
+        if (newEmp) {
+          setEmployees(prev => [newEmp, ...prev])
         }
-        setEmployees(prev => [newEmp, ...prev])
       }
     } catch { console.error('Save failed') }
     setOpen(false)
